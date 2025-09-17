@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
+import { useAutoLogout } from "./common/autoLogout";
 import Home from "../src/screens/Home";
 import Engalaipatri from "../src/screens/engalaipatri.js";
 import Education from "./Education/Education.js";
@@ -182,6 +183,19 @@ import Nigazhchigal from "./screens/nigazhchigal/nigazhchigal.js";
 
 
 function App() {
+  // Use the auto-logout hook
+  const { init, stop } = useAutoLogout();
+  
+  // Initialize auto-logout functionality
+  useEffect(() => {
+    // Initialize auto-logout when app starts
+    init();
+    
+    // Cleanup function to stop auto-logout when component unmounts
+    return () => {
+      stop();
+    };
+  }, [init, stop]);
   
   return (
     <>

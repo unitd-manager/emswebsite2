@@ -5,6 +5,7 @@ import NavMenu from "../components/NavMenu";
 import NavMenuCopy from "../components/NavMenucopy";
 import { getCart } from "../common/headerCartApi";
 import { getUser } from "../common/user";
+import { useAutoLogout } from "../common/autoLogout";
 import logoFooter from "../assets/img/logo-footer.svg";
 import logoFooterBlack from "../assets/img/logo-footer-black.svg";
 import logwhite from "../assets/img/logo Emss.png";
@@ -16,6 +17,8 @@ import "../assets/css/event.css";
 
 
 const Home = () => {
+  // Use the auto-logout hook
+  const { stop } = useAutoLogout();
 
   const [CartItem, setCartItems] = useState([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false); 
@@ -38,6 +41,9 @@ const Home = () => {
 
   
   const logout = () => {
+    // Stop auto-logout timer when user manually logs out
+    stop();
+    
     localStorage.clear();
     setTimeout(() => {
       window.location.reload();

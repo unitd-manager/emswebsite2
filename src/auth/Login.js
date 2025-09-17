@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../constants/api";
 import { Link, useNavigate } from "react-router-dom";
+import { useAutoLogout } from "../common/autoLogout";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import "../assets/css/style.css";
 import "../assets/css/fontawesome.min.css";
@@ -12,6 +13,9 @@ import "../assets/css/style.css.map";
 const Shop = () => {
   // const { addToast } = useToasts();
   const [showPassword, setShowPassword] = useState(false);
+  
+  // Use the auto-logout hook
+  const { init } = useAutoLogout();
 
   const [signinData, setSigninData] = useState({
     email: "",
@@ -63,6 +67,9 @@ const Shop = () => {
           if (res?.data?.token) {
             localStorage.setItem("user", JSON.stringify(res.data.data));
             localStorage.setItem("token", JSON.stringify(res.data.token));
+            
+            // Initialize auto-logout after successful login
+            init();
   
             setTimeout(() => {
               navigate("/home");
