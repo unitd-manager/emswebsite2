@@ -13,6 +13,8 @@ import emsbanner from "../assets/img/EmsBanner.jpg";
 import Login from "../auth/Login"
 import Popup from "./PopUp";
 
+const REQUIRE_LOGIN = false; // set to true to bring login back
+
 const Magazine = () => {
   const navigate = useNavigate();
   const user = getUser();
@@ -40,6 +42,10 @@ const Magazine = () => {
   const contactId = user?.contact_id
   
   useEffect(() => {
+    if (!REQUIRE_LOGIN) {
+      return;
+    }
+
     const getContactById = () => {
       api
         .post('/contact/getContactsById', { contact_id: user?.contact_id })
@@ -56,6 +62,8 @@ const Magazine = () => {
   const clearFilters = () => {
     setSelectedYear("");
     setSelectedMonth("");
+    setSearchQuery("");
+    setCurrentPage(1);
   };
 
   const getMagazine = () => {
@@ -83,7 +91,12 @@ const Magazine = () => {
     api
       .get("/content/getMagazineMonth")
       .then((res) => {
-        setMonth(res.data.data.map((item) => item.month)); // Extract 'month' property
+        setMonth(
+          res.data.data.map((item) => ({
+            label: item.month,
+            value: item.name,
+          }))
+        );
       })
       .catch((err) => {
         console.error("Error fetching magazine data", err);
@@ -129,7 +142,9 @@ const Magazine = () => {
 
     // Apply year filter
     if (selectedYear !== "") {
-      filteredData = filteredData.filter((item) => item.year === selectedYear);
+      filteredData = filteredData.filter(
+        (item) => String(item.year) === String(selectedYear)
+      );
     }
 
     // Apply month filter
@@ -158,9 +173,9 @@ const Magazine = () => {
 
   return (
     <>
-    {contactId ? (
+    {!REQUIRE_LOGIN || contactId ? (
     <>
-     {subs ==='subscribe' ? (
+     {!REQUIRE_LOGIN || subs ==='subscribe' ? (
 
       <section className="space-bottom" style={{ marginTop: 52 }}>
         <div className="container">
@@ -245,6 +260,9 @@ const Magazine = () => {
                     </div>
                   </div>
                 ))}
+                {currentArticles.length === 0 ? (
+                  <p>இந்த காலத்திற்கு இதழ்கள் இல்லை</p>
+                ) : null}
               </div>
 
               {/* Pagination Controls */}
@@ -306,7 +324,10 @@ const Magazine = () => {
                   <h3 className="widget_title">Filter by Year</h3>
                   <select
                     value={selectedYear}
-                    onChange={(e) => setSelectedYear(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedYear(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     className="form-select"
                   >
                     <option value="">Select Year</option>
@@ -323,13 +344,16 @@ const Magazine = () => {
                   <h3 className="widget_title">Filter by Month</h3>
                   <select
                     value={selectedMonth}
-                    onChange={(e) => setSelectedMonth(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedMonth(e.target.value);
+                      setCurrentPage(1);
+                    }}
                     className="form-select"
                   >
                     <option value="">Select Month</option>
                     {month.map((month, index) => (
-                      <option value={month} key={index}>
-                        {month}
+                      <option value={month.value} key={index}>
+                        {month.label}
                       </option>
                     ))}
                   </select>

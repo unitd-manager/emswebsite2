@@ -443,7 +443,7 @@ const Home = () => {
      
       <li className="d-none d-sm-inline-block">
     <i className="fas fa-book-open" />
-            <Link to="/Magazine">Magazine</Link>
+            <Link to="/Magazine">மறைஞானப் பேழை</Link>
           </li>
           
       <li>
